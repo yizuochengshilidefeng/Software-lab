@@ -29,21 +29,6 @@
 *.out
 *.synctex.gz
 
-# Lab 1: requirements and the original interview record.
-/实验一_学号_姓名/*
-!/实验一_学号_姓名/实验1_241240004_陈仝/
-/实验一_学号_姓名/实验1_241240004_陈仝/*
-!/实验一_学号_姓名/实验1_241240004_陈仝/requirements.md
-!/实验一_学号_姓名/实验1_241240004_陈仝/chat.txt
-
-# Lab 2: only UI PNG and UML PNG/PlantUML sources.
-/实验二/*
-!/实验二/实验2_241240004_陈仝/
-/实验二/实验2_241240004_陈仝/*
-!/实验二/实验2_241240004_陈仝/UI界面/
-!/实验二/实验2_241240004_陈仝/UML/
-/实验二/实验2_241240004_陈仝/UI界面/*
-!/实验二/实验2_241240004_陈仝/UI界面/*.png
-/实验二/实验2_241240004_陈仝/UML/*
-!/实验二/实验2_241240004_陈仝/UML/*.png
-!/实验二/实验2_241240004_陈仝/UML/*.puml
+# Historical copies and course-provided materials.
+/实验一/repo/
+/实验三/实验三_软件实现与构建.pdf
