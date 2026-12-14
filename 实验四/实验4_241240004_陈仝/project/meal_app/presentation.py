@@ -46,9 +46,8 @@ def cents_from_text(value):
     try:
         amount = Decimal(value)
         if amount.is_finite() and 0 <= amount <= Decimal("92233720368547758.07"):
-            cents = amount * 100
-            if cents == cents.to_integral_value():
-                return int(cents)
+            if amount == amount.quantize(Decimal("0.01")):
+                return int(amount * 100)
     except InvalidOperation:
         pass
     raise BusinessError("请输入有效金额，最多保留两位小数。")

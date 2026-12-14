@@ -68,6 +68,11 @@ class CatalogQueryTests(unittest.TestCase):
         )
         self.assertEqual(self.catalog.list_stores(1, category="饮品", max_cents=700), [])
 
+    def test_admin_cannot_disable_self(self):
+        with self.assertRaises(BusinessError):
+            self.catalog.set_account_enabled(7, 7, False)
+        self.assertTrue(self.catalog.login(7)["enabled"])
+
     def test_account_disable_and_record_ownership(self):
         self.add_order("order-1", "pending_payment")
         self.assertEqual(self.queries.list_orders(2, order_id="order-1"), [])
@@ -117,6 +122,13 @@ class CatalogQueryTests(unittest.TestCase):
             self.queries.statistics(1)
         with self.assertRaises(BusinessError):
             self.queries.statistics(7, "2026-11-12", "2026-11-11")
+
+    def test_large_revenue_stays_exact(self):
+        self.add_order("a", "completed")
+        self.add_order("b", "completed")
+        with self.db.transaction() as conn:
+            conn.execute("UPDATE orders SET total_cents=?, paid_cents=?", (1 << 62, 1 << 62))
+        self.assertEqual(self.queries.statistics(7)["revenue_cents"], 1 << 63)
 
     def test_address_validation_and_restart(self):
         for invalid_address in (3, 4, 5, 999):

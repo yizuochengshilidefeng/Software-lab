@@ -2,11 +2,10 @@
 
 import re
 
-from .db import BusinessError, address_problem, mask_phone, require_actor, write_audit
+from .db import MAX_SQL_INTEGER, BusinessError, address_problem, mask_phone, require_actor, write_audit
 
 
 CLOCK_TIME = re.compile(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]")
-MAX_SQL_INTEGER = (1 << 63) - 1
 
 
 def _account_view(row):
@@ -90,6 +89,8 @@ class CatalogService:
                 raise BusinessError("找不到该账号。")
             if user["enabled"] == enabled:
                 return
+            if user["id"] == actor["id"] and not enabled:
+                raise BusinessError("管理员不能停用自己的账号。")
             conn.execute("UPDATE users SET enabled = ? WHERE id = ?", (enabled, user_id))
             write_audit(
                 conn,
@@ -293,6 +294,14 @@ class CatalogService:
                     raise BusinessError("找不到该店铺的菜品。")
                 if stock < dish["reserved"]:
                     raise BusinessError("库存不能低于待支付订单已预占的数量。")
+                if stock > dish["stock"]:
+                    pending = conn.execute(
+                        """SELECT i.quantity FROM order_items i JOIN orders o ON o.id = i.order_id
+                           WHERE i.dish_id = ? AND o.status IN
+                           ('pending_accept', 'preparing', 'delivering', 'delivered')""", (dish_id,)
+                    )
+                    if stock + sum(row[0] for row in pending) > MAX_SQL_INTEGER:
+                        raise BusinessError("库存过高，请为已付款订单的退款预留库存空间。")
             if conn.execute(
                 """
                 SELECT 1 FROM dishes

@@ -117,6 +117,21 @@ class OrderWorkflowTests(unittest.TestCase):
         self.assertEqual(self.read_one("SELECT COUNT(*) FROM refunds")[0], 1)
         self.assertEqual(self.read_one("SELECT amount_cents FROM refunds")[0], 2700)
 
+    def test_stock_edit_leaves_room_for_refund(self):
+        oid = self.create_order("stock-limit")
+        self.orders.pay(CUSTOMER, oid, True)
+        dish = dict(dish_id=CHICKEN_RICE, name="照烧鸡腿饭", category="主食", price_cents=1800, listed=True)
+        with self.assertRaises(BusinessError):
+            self.catalog.save_dish(MERCHANT, STORE, stock=(1 << 63) - 1, **dish)
+        with self.db.transaction() as conn:  # 模拟旧版已保存的极端库存
+            conn.execute("UPDATE dishes SET stock=? WHERE id=?", ((1 << 63) - 1, CHICKEN_RICE))
+        with self.assertRaisesRegex(BusinessError, "库存"):
+            self.orders.reject_order(MERCHANT, oid, "缺货")
+        self.assertEqual(self.get_order(oid)["status"], "pending_accept")
+        self.catalog.save_dish(MERCHANT, STORE, stock=(1 << 63) - 2, **dish)
+        self.orders.reject_order(MERCHANT, oid, "缺货")
+        self.assertEqual(self.stock(), ((1 << 63) - 1, 0))
+
     def test_preparing_cancel_requires_merchant_approval(self):
         order_id = self.create_order("cancel-approval")
         self.prepare_order(order_id)

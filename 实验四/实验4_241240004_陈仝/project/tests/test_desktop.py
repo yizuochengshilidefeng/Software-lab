@@ -113,6 +113,9 @@ class DesktopWorkflowTest(unittest.TestCase):
 
         refund_id = self.order_and_pay()
         self.enter(3)
+        tabs = self.app.page.notebook
+        tabs.nametowidget(tabs.select()).table.tree.selection_set(refund_id)
+        self.root.update()
         self.click("拒单并退款")
         self.enter(7)
         self.refresh_tabs()

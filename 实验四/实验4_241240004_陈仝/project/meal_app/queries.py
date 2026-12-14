@@ -160,22 +160,22 @@ class QueryService:
             actor = require_actor(conn, actor_id, "merchant", "admin")
             conditions, parameters = _scope_for_orders(actor)
             _date_filter(conditions, parameters, "o.created_at", start, end)
-            query_scope = _where(conditions)
-            totals = conn.execute(
+            # 用 Python 整数累计，避免多笔合法金额在 SQLite SUM 中溢出。
+            count = revenue = refunds = 0
+            for status, paid, refund in conn.execute(
                 """
-                SELECT COUNT(CASE WHEN o.status = 'completed' THEN 1 END) AS completed_count,
-                       COALESCE(SUM(CASE WHEN o.status = 'completed' THEN o.paid_cents END), 0)
-                           AS revenue_cents,
-                       COALESCE(SUM(CASE WHEN o.status = 'refunded' THEN r.amount_cents END), 0)
-                           AS refund_cents
+                SELECT o.status, o.paid_cents, r.amount_cents
                 FROM orders o
                 JOIN stores s ON s.id = o.store_id
                 LEFT JOIN refunds r ON r.order_id = o.id
-                """ + query_scope,
+                """ + _where(conditions + ["o.status IN ('completed', 'refunded')"]),
                 parameters,
-            ).fetchone()
-            count = totals["completed_count"]
-            revenue = totals["revenue_cents"]
+            ):
+                if status == "completed":
+                    count += 1
+                    revenue += paid
+                else:
+                    refunds += refund or 0
             rows = conn.execute(
                 """
                 SELECT d.name, SUM(i.quantity) AS quantity
@@ -191,7 +191,7 @@ class QueryService:
                 "completed_count": count,
                 "revenue_cents": revenue,
                 "average_cents": (revenue + count // 2) // count if count else 0,
-                "refund_cents": totals["refund_cents"],
+                "refund_cents": refunds,
                 "top_items": [dict(row) for row in rows],
             }
 

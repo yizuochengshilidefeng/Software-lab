@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 from uuid import uuid4
 
-from .db import BusinessError, address_problem, now_text, require_actor, write_audit
+from .db import MAX_SQL_INTEGER, BusinessError, address_problem, now_text, require_actor, write_audit
 
 
 ORDER_TRANSITIONS = {
@@ -119,10 +119,13 @@ def _adjust_stock(conn, dish_id, *, stock=0, reserved=0):
         UPDATE dishes
         SET stock = stock + ?, reserved = reserved + ?
         WHERE id = ? AND stock + ? >= reserved + ? AND reserved + ? >= 0
+          AND stock <= ?
         """,
-        (stock, reserved, dish_id, stock, reserved, reserved),
+        (stock, reserved, dish_id, stock, reserved, reserved, MAX_SQL_INTEGER - max(stock, 0)),
     )
     if updated.rowcount != 1:
+        if stock > 0:
+            raise BusinessError("退款后库存将超出上限，请先核对并调整库存。")
         raise BusinessError("库存或预占数量不足，请检查菜品库存。")
 
 
@@ -237,6 +240,8 @@ class OrderService:
             items = _checkout_items(conn, actor_id, store_id, expected_prices)
             total = sum(item["price_cents"] * item["quantity"] for item in items)
             total += store["packing_cents"] + store["delivery_cents"]
+            if total > MAX_SQL_INTEGER:
+                raise BusinessError("订单总金额超出上限，请减少购买数量。")
             order_id = f"FP-{uuid4().hex.upper()}"
             conn.execute(
                 """

@@ -11,6 +11,7 @@ class BusinessError(ValueError):
     """A validation or permission error that can be shown to the operator."""
 
 
+MAX_SQL_INTEGER = (1 << 63) - 1
 PHONE_PATTERN = re.compile(r"1[0-9]{10}|0[0-9]{2,3}[- ]?[0-9]{7,8}")
 EMBEDDED_PHONE_PATTERN = re.compile(
     rf"(?<![0-9])(?:{PHONE_PATTERN.pattern})(?![0-9])"
