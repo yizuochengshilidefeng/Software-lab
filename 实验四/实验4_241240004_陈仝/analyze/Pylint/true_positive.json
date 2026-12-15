@@ -1,0 +1,14 @@
+{
+  "D1": {
+    "sample": "injected",
+    "name": "空订单未中止处理",
+    "requirement": "REQ-002、REQ-013",
+    "File": "meal_app/orders.py",
+    "Line": 49,
+    "At": "BusinessError(\"订单不存在或不在当前账号的权限范围内。\")",
+    "rule": "W0133",
+    "symbol": "pointless-exception-statement",
+    "message": "Exception statement has no effect",
+    "verified": true
+  }
+}

@@ -1,0 +1,61 @@
+[
+  {
+    "id": "D1",
+    "name": "空订单未中止处理",
+    "requirement": "REQ-002、REQ-013",
+    "edits": [
+      [
+        "        raise BusinessError(\"订单不存在或不在当前账号的权限范围内。\")",
+        "        BusinessError(\"订单不存在或不在当前账号的权限范围内。\")"
+      ]
+    ]
+  },
+  {
+    "id": "D2",
+    "name": "库存相等时误拒结算",
+    "requirement": "REQ-004、REQ-006",
+    "edits": [
+      [
+        "if item[\"stock\"] - item[\"reserved\"] < item[\"quantity\"]:",
+        "if item[\"stock\"] - item[\"reserved\"] <= item[\"quantity\"]:"
+      ]
+    ]
+  },
+  {
+    "id": "D3",
+    "name": "待支付取消未释放预占",
+    "requirement": "REQ-004、REQ-011",
+    "edits": [
+      [
+        "_adjust_stock(conn, item[\"dish_id\"], reserved=-item[\"quantity\"])",
+        "_adjust_stock(conn, item[\"dish_id\"], reserved=0)"
+      ]
+    ]
+  },
+  {
+    "id": "D4",
+    "name": "退款补回双倍库存",
+    "requirement": "REQ-004、REQ-011",
+    "edits": [
+      [
+        "_adjust_stock(conn, item[\"dish_id\"], stock=item[\"quantity\"])",
+        "_adjust_stock(conn, item[\"dish_id\"], stock=2 * item[\"quantity\"])"
+      ]
+    ]
+  },
+  {
+    "id": "D5",
+    "name": "配送中允许提前确认收货",
+    "requirement": "REQ-010、REQ-016",
+    "edits": [
+      [
+        "\"delivering\": {\"delivered\", \"refunding\"}",
+        "\"delivering\": {\"delivered\", \"refunding\", \"completed\"}"
+      ],
+      [
+        "_check_status(order, \"delivered\")",
+        "_check_status(order, \"delivered\", \"delivering\")"
+      ]
+    ]
+  }
+]

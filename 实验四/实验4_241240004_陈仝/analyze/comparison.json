@@ -1,0 +1,167 @@
+{
+  "reference": "4060c8bfca264ccb324e9bb01c22317c1576394c",
+  "inputs": {
+    "control": {
+      "source_sha256": "77a831e77816af53482fe1a61b7fa6ba758b2bea150c971d3517cff876e580cf",
+      "orders_sha256": "5fb8dbfd47f3e1d21ef975f12688e7fffea20e7d510c62b463408a6d4627c036"
+    },
+    "injected": {
+      "source_sha256": "5f443407532e5dada5f9b2e2499ae37abe4cfba314c9c5fe3f963261b2817512",
+      "orders_sha256": "924527e5bab787ceba5d3e3dde608185180a62e988327954cb090236b23ef873"
+    }
+  },
+  "scope": "同一份植入副本，以五项已复现的业务缺陷计数。每项至多计一次。未计算 FP/(FP+TN)。",
+  "tools": {
+    "Pylint": {
+      "detected": [
+        "D1"
+      ],
+      "missed": [
+        "D2",
+        "D3",
+        "D4",
+        "D5"
+      ],
+      "TP": 1,
+      "FP": 0,
+      "FN": 4,
+      "recall": 0.2,
+      "false_discovery_proportion": 0.0
+    },
+    "ChatGPT": {
+      "detected": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5"
+      ],
+      "missed": [],
+      "TP": 5,
+      "FP": 0,
+      "FN": 0,
+      "recall": 1.0,
+      "false_discovery_proportion": 0.0
+    },
+    "Z3": {
+      "detected": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5"
+      ],
+      "missed": [],
+      "TP": 5,
+      "FP": 0,
+      "FN": 0,
+      "recall": 1.0,
+      "false_discovery_proportion": 0.0
+    }
+  },
+  "pylint_maintenance_warnings_each_version": 4,
+  "chatgpt_blind_review": false,
+  "control_findings": "在核查的五项规则内，未发现可确认的功能问题。",
+  "checks": {
+    "D1": {
+      "input": {
+        "order": "missing"
+      },
+      "control": {
+        "exception": "BusinessError",
+        "message": "订单不存在或不在当前账号的权限范围内。"
+      },
+      "injected": {
+        "exception": "TypeError",
+        "message": "'NoneType' object is not subscriptable"
+      },
+      "solver_replay_control": true,
+      "solver_replay_injected": false
+    },
+    "D2": {
+      "input": {
+        "stock": 30,
+        "quantity": 30
+      },
+      "control": {
+        "status": "pending_payment",
+        "stock": 30,
+        "reserved": 30,
+        "refunds": 0,
+        "delivery": null
+      },
+      "injected": {
+        "status": "rejected",
+        "message": "照烧鸡腿饭可售库存不足，请修改购买数量。"
+      },
+      "solver_replay_control": true,
+      "solver_replay_injected": false
+    },
+    "D3": {
+      "input": {
+        "stock": 30,
+        "quantity": 1
+      },
+      "control": {
+        "status": "cancelled",
+        "stock": 30,
+        "reserved": 0,
+        "refunds": 0,
+        "delivery": null
+      },
+      "injected": {
+        "status": "cancelled",
+        "stock": 30,
+        "reserved": 1,
+        "refunds": 0,
+        "delivery": null
+      },
+      "solver_replay_control": true,
+      "solver_replay_injected": false
+    },
+    "D4": {
+      "input": {
+        "stock": 30,
+        "quantity": 1
+      },
+      "control": {
+        "status": "refunded",
+        "stock": 30,
+        "reserved": 0,
+        "refunds": 1,
+        "delivery": null
+      },
+      "injected": {
+        "status": "refunded",
+        "stock": 31,
+        "reserved": 0,
+        "refunds": 1,
+        "delivery": null
+      },
+      "solver_replay_control": true,
+      "solver_replay_injected": false
+    },
+    "D5": {
+      "input": {
+        "stock": 30,
+        "quantity": 1
+      },
+      "control": {
+        "status": "delivering",
+        "stock": 29,
+        "reserved": 0,
+        "refunds": 0,
+        "delivery": "accepted"
+      },
+      "injected": {
+        "status": "completed",
+        "stock": 29,
+        "reserved": 0,
+        "refunds": 0,
+        "delivery": "accepted"
+      },
+      "solver_replay_control": true,
+      "solver_replay_injected": false
+    }
+  }
+}

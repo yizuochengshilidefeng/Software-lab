@@ -1,0 +1,58 @@
+{
+  "D1": {
+    "sample": "injected",
+    "name": "空订单未中止处理",
+    "requirement": "REQ-002、REQ-013",
+    "File": "meal_app/orders.py",
+    "Line": 49,
+    "At": "BusinessError(\"订单不存在或不在当前账号的权限范围内。\")",
+    "finding": "_get_order 在空结果分支只构造 BusinessError，没有抛出。顾客用不存在的订单号调用 pay 后，代码会在第 54 行对 None 取下标，产生 TypeError。应立即报告业务错误。",
+    "verified": true
+  },
+  "D2": {
+    "sample": "injected",
+    "name": "库存相等时误拒结算",
+    "requirement": "REQ-004、REQ-006",
+    "File": "meal_app/orders.py",
+    "Line": 185,
+    "At": "if item[\"stock\"] - item[\"reserved\"] <= item[\"quantity\"]:",
+    "finding": "_checkout_items 使用小于等于拒绝购买。库存 30、预占 0、购买 30 份时，实物库存足够却无法下单。应只拒绝购买量超过可售量的情况。",
+    "verified": true
+  },
+  "D3": {
+    "sample": "injected",
+    "name": "待支付取消未释放预占",
+    "requirement": "REQ-004、REQ-011",
+    "File": "meal_app/orders.py",
+    "Line": 141,
+    "At": "_adjust_stock(conn, item[\"dish_id\"], reserved=0)",
+    "finding": "_release_unpaid_order 将预占增量设成 0。下单 1 份后不付款直接取消，订单虽变成 cancelled，预占仍为 1，可售量少了 1 份。",
+    "verified": true
+  },
+  "D4": {
+    "sample": "injected",
+    "name": "退款补回双倍库存",
+    "requirement": "REQ-004、REQ-011",
+    "File": "meal_app/orders.py",
+    "Line": 156,
+    "At": "_adjust_stock(conn, item[\"dish_id\"], stock=2 * item[\"quantity\"])",
+    "finding": "_refund 把数量乘以 2 再补库存。购买并支付 1 份后商家拒单，库存由 30 降至 29，再增至 31。即使退款单只有一条，也会多出 1 份。",
+    "verified": true
+  },
+  "D5": {
+    "sample": "injected",
+    "name": "配送中允许提前确认收货",
+    "requirement": "REQ-010、REQ-016",
+    "File": "meal_app/orders.py",
+    "Line": 13,
+    "At": "\"delivering\": {\"delivered\", \"refunding\", \"completed\"},",
+    "related": [
+      {
+        "Line": 420,
+        "At": "_check_status(order, \"delivered\", \"delivering\")"
+      }
+    ],
+    "finding": "complete 将配送中列为可完成状态，转换表也允许这条边。配送员刚接单时，顾客即可确认收货，订单完成而配送单还停在 accepted。两处检查共同放行了同一次违规操作。",
+    "verified": true
+  }
+}

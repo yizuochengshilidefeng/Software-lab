@@ -1,0 +1,88 @@
+{
+  "D1": {
+    "sample": "injected",
+    "name": "空订单未中止处理",
+    "requirement": "REQ-002、REQ-013",
+    "File": "meal_app/orders.py",
+    "Line": 49,
+    "At": "BusinessError(\"订单不存在或不在当前账号的权限范围内。\")",
+    "control": "unsat",
+    "injected": "sat",
+    "counterexample": {
+      "missing": "True",
+      "stopped": "False"
+    },
+    "verified": true
+  },
+  "D2": {
+    "sample": "injected",
+    "name": "库存相等时误拒结算",
+    "requirement": "REQ-004、REQ-006",
+    "File": "meal_app/orders.py",
+    "Line": 185,
+    "At": "if item[\"stock\"] - item[\"reserved\"] <= item[\"quantity\"]:",
+    "control": "unsat",
+    "injected": "sat",
+    "counterexample": {
+      "stock": "1",
+      "quantity": "1",
+      "rejected": "True"
+    },
+    "verified": true
+  },
+  "D3": {
+    "sample": "injected",
+    "name": "待支付取消未释放预占",
+    "requirement": "REQ-004、REQ-011",
+    "File": "meal_app/orders.py",
+    "Line": 141,
+    "At": "_adjust_stock(conn, item[\"dish_id\"], reserved=0)",
+    "control": "unsat",
+    "injected": "sat",
+    "counterexample": {
+      "stock": "2",
+      "quantity": "1",
+      "stock_after": "2",
+      "reserved_after": "1"
+    },
+    "verified": true
+  },
+  "D4": {
+    "sample": "injected",
+    "name": "退款补回双倍库存",
+    "requirement": "REQ-004、REQ-011",
+    "File": "meal_app/orders.py",
+    "Line": 156,
+    "At": "_adjust_stock(conn, item[\"dish_id\"], stock=2 * item[\"quantity\"])",
+    "control": "unsat",
+    "injected": "sat",
+    "counterexample": {
+      "stock": "2",
+      "quantity": "1",
+      "stock_after": "3",
+      "reserved_after": "0"
+    },
+    "verified": true
+  },
+  "D5": {
+    "sample": "injected",
+    "name": "配送中允许提前确认收货",
+    "requirement": "REQ-010、REQ-016",
+    "File": "meal_app/orders.py",
+    "Line": 13,
+    "At": "\"delivering\": {\"delivered\", \"refunding\", \"completed\"},",
+    "related": [
+      {
+        "Line": 420,
+        "At": "_check_status(order, \"delivered\", \"delivering\")"
+      }
+    ],
+    "control": "unsat",
+    "injected": "sat",
+    "counterexample": {
+      "before": "delivering",
+      "after": "completed"
+    },
+    "verified": true
+  }
+}
